@@ -326,6 +326,12 @@ def watch(id):
         ).limit(6 - len(similar_items)).all()
         similar_items.extend(additional)
 
+    is_direct_video = False
+    if active_embed_url:
+        lower_url = active_embed_url.lower()
+        if 'files.catbox.moe' in lower_url or lower_url.split('?')[0].endswith(('.mp4', '.webm', '.m4v', '.mov')):
+            is_direct_video = True
+
     return render_template(
         'watch.html',
         item=item,
@@ -334,6 +340,7 @@ def watch(id):
         active_embed_url=active_embed_url,
         active_server_name=active_server_name,
         is_episode_locked=is_episode_locked,
+        is_direct_video=is_direct_video,
         similar_items=similar_items
     )
 

@@ -176,12 +176,12 @@
         </div>
       </div>
 
-      <!-- 2. IFRAME VIDEO PLAYER (FOR ACTIVE / UNLOCKED EPISODES OR ADMIN PREVIEW) -->
+      <!-- 2. IFRAME VIDEO PLAYER (FOR EMBEDS) -->
       <iframe 
         id="playerIframe"
         class="player-iframe"
-        style="{% if (is_episode_locked and not is_admin) or (not active_embed_url and not is_admin) %}display: none;{% endif %}"
-        src="{{ active_embed_url if (active_embed_url and (not is_episode_locked or is_admin)) else '' }}" 
+        style="{% if (is_episode_locked and not is_admin) or (not active_embed_url and not is_admin) or is_direct_video %}display: none;{% endif %}"
+        src="{{ active_embed_url if (active_embed_url and not is_direct_video and (not is_episode_locked or is_admin)) else '' }}" 
         width="100%" 
         height="100%" 
         frameborder="0" 
@@ -191,6 +191,17 @@
         scrolling="no"
         allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
       ></iframe>
+
+      <!-- 2.1 NATIVE HTML5 VIDEO PLAYER (FOR DIRECT FILES LIKE files.catbox.moe) -->
+      <video
+        id="playerVideo"
+        class="player-iframe"
+        controls
+        playsinline
+        preload="metadata"
+        style="background: #000; object-fit: contain; {% if (is_episode_locked and not is_admin) or not active_embed_url or not is_direct_video %}display: none;{% endif %}"
+        src="{{ active_embed_url if (active_embed_url and is_direct_video and (not is_episode_locked or is_admin)) else '' }}"
+      ></video>
 
       <!-- 3. UNAVAILABLE BOX -->
       <div class="player-unavailable" id="playerUnavailableBox" style="{% if (is_episode_locked and not is_admin) or active_embed_url %}display: none;{% endif %}">

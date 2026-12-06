@@ -116,6 +116,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // 3. WATCH PAGE: AD-SHIELD & PLAYER ENGINE
   // ========================================================
   const playerIframe = document.getElementById('playerIframe');
+  const playerVideo = document.getElementById('playerVideo');
+
+  function isDirectVideoUrl(url) {
+    if (!url) return false;
+    const lower = url.toLowerCase();
+    return lower.includes('files.catbox.moe') || /\.(mp4|webm|m4v|mov)(\?.*)?$/i.test(lower);
+  }
   const toggleAdShieldBtn = document.getElementById('toggleAdShieldBtn');
   const adShieldStatusText = document.getElementById('adShieldStatusText');
   const adShieldToggleLabel = document.getElementById('adShieldToggleLabel');
@@ -199,8 +206,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Reload player button to refresh stream
-  if (reloadPlayerBtn && playerIframe) {
+  if (reloadPlayerBtn && (playerIframe || playerVideo)) {
     reloadPlayerBtn.addEventListener('click', () => {
+      if (playerVideo && playerVideo.style.display !== 'none' && playerVideo.src) {
+        const curTime = playerVideo.currentTime || 0;
+        playerVideo.load();
+        playerVideo.currentTime = curTime;
+        return;
+      }
+      if (!playerIframe) return;
       let currentSrc = playerIframe.src;
       if (!currentSrc || currentSrc === 'about:blank') return;
       playerIframe.src = 'about:blank';
@@ -285,6 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (isVisitorPreviewActive) {
         if (playerIframe) playerIframe.style.display = 'none';
+        if (playerVideo) { playerVideo.pause(); playerVideo.style.display = 'none'; }
         if (playerComingSoon) playerComingSoon.style.display = 'flex';
         if (extWatchBtn) extWatchBtn.style.display = 'none';
         if (ratioBox) ratioBox.classList.add('has-coming-soon');
@@ -292,7 +307,12 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleVisitorPreviewBtn.classList.add('btn-primary');
         toggleVisitorPreviewBtn.classList.remove('btn-secondary');
       } else {
-        if (playerIframe) playerIframe.style.display = 'block';
+        if (playerVideo && playerVideo.getAttribute('src')) {
+          playerVideo.style.display = 'block';
+          if (playerIframe) playerIframe.style.display = 'none';
+        } else if (playerIframe) {
+          playerIframe.style.display = 'block';
+        }
         if (playerComingSoon) playerComingSoon.style.display = 'none';
         if (extWatchBtn) extWatchBtn.style.display = 'inline-flex';
         if (ratioBox) ratioBox.classList.remove('has-coming-soon');
@@ -371,6 +391,11 @@ document.addEventListener('DOMContentLoaded', () => {
               playerIframe.style.display = 'none';
               playerIframe.src = '';
             }
+            if (playerVideo) {
+              playerVideo.pause();
+              playerVideo.style.display = 'none';
+              playerVideo.removeAttribute('src');
+            }
             if (playerUnavailableBox) playerUnavailableBox.style.display = 'none';
             if (playerComingSoon) {
               playerComingSoon.style.display = 'flex';
@@ -423,15 +448,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (embedUrl) {
               if (playerUnavailableBox) playerUnavailableBox.style.display = 'none';
-              if (playerIframe) {
-                playerIframe.style.display = 'block';
-                applyAdShieldState(isAdShieldActive, false);
-                playerIframe.src = embedUrl;
+              if (isDirectVideoUrl(embedUrl)) {
+                if (playerIframe) {
+                  playerIframe.style.display = 'none';
+                  playerIframe.src = '';
+                }
+                if (playerVideo) {
+                  playerVideo.style.display = 'block';
+                  playerVideo.src = embedUrl;
+                  playerVideo.load();
+                }
+              } else {
+                if (playerVideo) {
+                  playerVideo.pause();
+                  playerVideo.style.display = 'none';
+                  playerVideo.removeAttribute('src');
+                }
+                if (playerIframe) {
+                  playerIframe.style.display = 'block';
+                  applyAdShieldState(isAdShieldActive, false);
+                  playerIframe.src = embedUrl;
+                }
               }
             } else {
               if (playerIframe) {
                 playerIframe.style.display = 'none';
                 playerIframe.src = '';
+              }
+              if (playerVideo) {
+                playerVideo.pause();
+                playerVideo.style.display = 'none';
+                playerVideo.removeAttribute('src');
               }
               if (playerUnavailableBox) playerUnavailableBox.style.display = 'flex';
             }

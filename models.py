@@ -112,6 +112,8 @@ def get_server_name(video_identifier: str) -> str:
         return "AnonMP4 Cloud"
     if 'streamtape' in val or 'streamta.pe' in val:
         return "Streamtape Cloud"
+    if 'catbox.moe' in val:
+        return "Catbox Cloud"
     if val.startswith('http://') or val.startswith('https://'):
         m = re.search(r'https?://(?:www\.)?([^/]+)', val)
         if m:
