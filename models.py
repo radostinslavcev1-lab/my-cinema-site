@@ -62,6 +62,28 @@ def resolve_embed_url(video_identifier: str) -> str:
             return f"https://anonmp4.help/embed/{parts[-1]}"
         if 'streamtape.com/v/' in val:
             return val.replace('streamtape.com/v/', 'streamtape.com/e/')
+
+        # YouTube (watch, shorts, youtu.be)
+        yt_match = re.search(r'(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([a-zA-Z0-9_\-]{11})', val)
+        if yt_match:
+            return f"https://www.youtube.com/embed/{yt_match.group(1)}"
+
+        # Vimeo
+        vimeo_match = re.search(r'vimeo\.com/(?:video/)?(\d+)', val)
+        if vimeo_match and 'player.vimeo.com' not in val:
+            return f"https://player.vimeo.com/video/{vimeo_match.group(1)}"
+
+        # Dailymotion
+        dm_match = re.search(r'(?:dailymotion\.com/video/|dai\.ly/)([a-zA-Z0-9]+)', val)
+        if dm_match:
+            return f"https://www.dailymotion.com/embed/video/{dm_match.group(1)}"
+
+        # OK.ru
+        ok_match = re.search(r'ok\.ru/video/(\d+)', val)
+        if ok_match:
+            return f"https://ok.ru/videoembed/{ok_match.group(1)}"
+
+        # Any other HTTP/HTTPS embed or video URL
         return val
 
     # 3. AnonMP4 (legacy fallback)
@@ -88,6 +110,13 @@ def get_server_name(video_identifier: str) -> str:
         return "Abyss / Hydrax Cloud"
     if 'anon' in val:
         return "AnonMP4 Cloud"
+    if 'streamtape' in val or 'streamta.pe' in val:
+        return "Streamtape Cloud"
+    if val.startswith('http://') or val.startswith('https://'):
+        m = re.search(r'https?://(?:www\.)?([^/]+)', val)
+        if m:
+            return m.group(1).capitalize()
+        return "External Stream"
     return "Streamtape Cloud"
 
 
@@ -109,7 +138,7 @@ class MediaItem(db.Model):
     backdrop_url = db.Column(db.String(500), nullable=True)  # Wide 16:9 banner image for Hero section
     is_featured = db.Column(db.Boolean, default=False, index=True)  # Pinned to Hero Banner
     media_type = db.Column(db.String(20), nullable=False, default='movie', index=True)  # 'movie' or 'series'
-    streamtape_id = db.Column(db.String(100), nullable=True)  # Video ID or anon:ID
+    streamtape_id = db.Column(db.Text, nullable=True)  # Video ID or full embed URL
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
     # Relationship to episodes (only applicable when media_type == 'series')
@@ -209,7 +238,7 @@ class Episode(db.Model):
     season_num = db.Column(db.Integer, nullable=False, default=1)
     episode_num = db.Column(db.Integer, nullable=False, default=1)
     title = db.Column(db.String(255), nullable=True)
-    streamtape_id = db.Column(db.String(100), nullable=False)
+    streamtape_id = db.Column(db.Text, nullable=False)
     is_locked = db.Column(db.Boolean, default=False, nullable=False, index=True)
     release_date = db.Column(db.DateTime, nullable=True, index=True)
     custom_message = db.Column(db.String(255), nullable=True)

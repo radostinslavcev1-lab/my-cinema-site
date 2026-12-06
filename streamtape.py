@@ -40,6 +40,9 @@ def extract_streamtape_id(raw_value: str, server_hint: str = 'auto') -> str:
     src_match = re.search(r'src=["\']([^"\']+)["\']', raw_value, re.IGNORECASE)
     eval_str = src_match.group(1).strip() if src_match else raw_value
 
+    if eval_str.startswith('//'):
+        eval_str = 'https:' + eval_str
+
     # 1. Google Drive detection (drive.google.com, docs.google.com)
     if 'drive.google.com' in eval_str.lower() or 'docs.google.com' in eval_str.lower():
         # Match /file/d/<id>
@@ -97,14 +100,27 @@ def extract_streamtape_id(raw_value: str, server_hint: str = 'auto') -> str:
     if st_match:
         return st_match.group(1)
 
-    # 5. Clean raw value if it is a path or URL
+    # 5. Any other HTTP/HTTPS URL (YouTube, Vimeo, OK.ru, Vidsrc, Doodstream, Filemoon, custom embeds, etc.)
+    if eval_str.startswith('http://') or eval_str.startswith('https://'):
+        if server_hint in ('gdrive', 'drive', 'google_drive'):
+            clean_val = eval_str.split('?')[0].split('#')[0].rstrip('/').split('/')[-1]
+            return f"gdrive:{clean_val}"
+        elif server_hint == 'abyss':
+            clean_val = eval_str.split('?')[0].split('#')[0].rstrip('/').split('/')[-1]
+            return f"abyss:{clean_val}"
+        elif server_hint == 'anonmp4':
+            clean_val = eval_str.split('?')[0].split('#')[0].rstrip('/').split('/')[-1]
+            return f"anon:{clean_val}"
+        return eval_str
+
+    # 6. Clean raw value if it is a short ID
     clean_val = eval_str.split('?')[0].split('#')[0].rstrip('/')
     if '/' in clean_val:
         clean_val = clean_val.split('/')[-1]
 
     clean_val = clean_val.replace('.mp4', '').replace('.mkv', '').strip()
 
-    # 6. If explicit server hint is provided
+    # 7. If explicit server hint is provided
     if server_hint in ('gdrive', 'drive', 'google_drive'):
         return f"gdrive:{clean_val}"
     elif server_hint == 'abyss':

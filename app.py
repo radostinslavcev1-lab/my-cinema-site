@@ -1196,7 +1196,9 @@ def ensure_db_ready():
                 "ALTER TABLE media_items ADD COLUMN IF NOT EXISTS is_featured BOOLEAN DEFAULT FALSE",
                 "ALTER TABLE episodes ADD COLUMN IF NOT EXISTS is_locked BOOLEAN DEFAULT FALSE",
                 "ALTER TABLE episodes ADD COLUMN IF NOT EXISTS release_date TIMESTAMP NULL",
-                "ALTER TABLE episodes ADD COLUMN IF NOT EXISTS custom_message VARCHAR(255) NULL"
+                "ALTER TABLE episodes ADD COLUMN IF NOT EXISTS custom_message VARCHAR(255) NULL",
+                "ALTER TABLE media_items ALTER COLUMN streamtape_id TYPE TEXT",
+                "ALTER TABLE episodes ALTER COLUMN streamtape_id TYPE TEXT"
             ]
             for stmt in migrations:
                 try:

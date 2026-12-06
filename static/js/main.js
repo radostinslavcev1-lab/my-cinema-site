@@ -346,7 +346,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
           let fallbackUrl = '';
           if (streamtapeId) {
-            if (streamtapeId.startsWith('gdrive:') || streamtapeId.startsWith('drive:')) {
+            if (streamtapeId.startsWith('http://') || streamtapeId.startsWith('https://')) {
+              fallbackUrl = streamtapeId;
+            } else if (streamtapeId.startsWith('gdrive:') || streamtapeId.startsWith('drive:')) {
               fallbackUrl = `https://drive.google.com/file/d/${streamtapeId.split(':')[1]}/preview`;
             } else if (streamtapeId.startsWith('abyss:') || streamtapeId.startsWith('hydrax:')) {
               fallbackUrl = `https://playhydrax.com/?v=${streamtapeId.split(':')[1]}`;
@@ -437,7 +439,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (extWatchBtn) {
               if (streamtapeId && (!isLocked || isAdmin)) {
                 let extUrl = '';
-                if (streamtapeId.startsWith('gdrive:') || streamtapeId.startsWith('drive:')) {
+                if (streamtapeId.startsWith('http://') || streamtapeId.startsWith('https://')) {
+                  extUrl = streamtapeId;
+                } else if (streamtapeId.startsWith('gdrive:') || streamtapeId.startsWith('drive:')) {
                   extUrl = `https://drive.google.com/file/d/${streamtapeId.split(':')[1]}/view`;
                 } else if (streamtapeId.startsWith('abyss:') || streamtapeId.startsWith('hydrax:')) {
                   extUrl = `https://playhydrax.com/?v=${streamtapeId.split(':')[1]}`;
